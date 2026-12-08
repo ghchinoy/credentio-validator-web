@@ -257,3 +257,14 @@ footer a {
 footer a:hover {
   text-decoration: underline;
 }
+
+.footer-version {
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.version-mono {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}

@@ -87,6 +87,12 @@ if [[ "${SOURCE_MODE}" == "local" ]]; then
   sed -i.bak -E "s|\"@ghchinoy/credentio-wasm\": \"file:\./vendor/[^\"]+\"|\"@ghchinoy/credentio-wasm\": \"file:./vendor/${TARBALL_NAME}\"|g" "${PACKAGE_JSON}"
   rm -f "${PACKAGE_JSON}.bak"
 
+  VERSION_NUM="$(node -p "require('${LOCAL_SDK_DIR}/package.json').version")"
+  CREDENTIO_COMMIT=""
+  if [[ -f "${LOCAL_SDK_DIR}/../.credentio-pin" ]]; then
+    CREDENTIO_COMMIT="$(tr -d '[:space:]' < "${LOCAL_SDK_DIR}/../.credentio-pin")"
+  fi
+
 elif [[ "${SOURCE_MODE}" == "release" ]]; then
   BASE_URL="https://github.com/ghchinoy/credentio-contributions/releases/download/${RELEASE_TAG}"
   VERSION_NUM="${RELEASE_TAG#v}"
@@ -109,6 +115,17 @@ elif [[ "${SOURCE_MODE}" == "release" ]]; then
   PACKAGE_JSON="${SITE_DIR}/package.json"
   sed -i.bak -E "s|\"@ghchinoy/credentio-wasm\": \"file:\./vendor/[^\"]+\"|\"@ghchinoy/credentio-wasm\": \"file:./vendor/${TARBALL_NAME}\"|g" "${PACKAGE_JSON}"
   rm -f "${PACKAGE_JSON}.bak"
+
+  CREDENTIO_COMMIT="$(curl -fsSL "https://raw.githubusercontent.com/ghchinoy/credentio-contributions/${RELEASE_TAG}/.credentio-pin" 2>/dev/null | tr -d '[:space:]' || true)"
+fi
+
+if [[ -n "${VERSION_NUM:-}" ]]; then
+  cat <<META_EOF > "${SITE_DIR}/engine-metadata.json"
+{
+  "contributionsVersion": "${VERSION_NUM}",
+  "credentioCommit": "${CREDENTIO_COMMIT:-}"
+}
+META_EOF
 fi
 
 echo "==> Reinstalling npm dependencies..."

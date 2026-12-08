@@ -12,8 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { validateUserFile } from './validator.js';
+import { getRuntimeCabiVersion, validateUserFile } from './validator.js';
 import type { ProvenanceReport } from '@ghchinoy/credentio-wasm';
+
+const DEFAULT_DROP_TITLE = 'Drop an image, video, audio, PDF, or Office document here';
 
 const dropzone = document.getElementById('dropzone') as HTMLDivElement;
 const fileInput = document.getElementById('file-input') as HTMLInputElement;
@@ -28,6 +30,51 @@ const metricGenerator = document.getElementById('metric-generator') as HTMLSpanE
 const metricSigner = document.getElementById('metric-signer') as HTMLSpanElement;
 const assertionList = document.getElementById('assertion-list') as HTMLDivElement;
 const rawJson = document.getElementById('raw-json') as HTMLPreElement;
+const footerVersion = document.getElementById('engine-version-footer') as HTMLParagraphElement | null;
+
+function renderFooterVersion(cabiVersion?: string | null) {
+  if (!footerVersion) return;
+
+  const contribVer = __CONTRIBUTIONS_VERSION__;
+  const commit = __CREDENTIO_COMMIT__;
+  const shortCommit = commit ? commit.slice(0, 7) : '';
+
+  footerVersion.innerHTML = '';
+
+  const contribLink = document.createElement('a');
+  contribLink.href = `https://github.com/ghchinoy/credentio-contributions/releases/tag/v${encodeURIComponent(contribVer)}`;
+  contribLink.target = '_blank';
+  contribLink.rel = 'noopener';
+  contribLink.textContent = `credentio-contributions v${contribVer}`;
+  footerVersion.appendChild(contribLink);
+
+  if (shortCommit) {
+    const sep1 = document.createElement('span');
+    sep1.setAttribute('aria-hidden', 'true');
+    sep1.textContent = ' · ';
+    footerVersion.appendChild(sep1);
+
+    const commitLink = document.createElement('a');
+    commitLink.href = `https://mediaprovenance.googlesource.com/credentio/+/${encodeURIComponent(commit)}`;
+    commitLink.target = '_blank';
+    commitLink.rel = 'noopener';
+    commitLink.textContent = `Credentio ${shortCommit}`;
+    footerVersion.appendChild(commitLink);
+  }
+
+  const effectiveCabi = cabiVersion || `${contribVer}-credentio-c`;
+  const sep2 = document.createElement('span');
+  sep2.setAttribute('aria-hidden', 'true');
+  sep2.textContent = ' · ';
+  footerVersion.appendChild(sep2);
+
+  const cabiBadge = document.createElement('span');
+  cabiBadge.className = 'version-mono';
+  cabiBadge.textContent = effectiveCabi;
+  footerVersion.appendChild(cabiBadge);
+}
+
+renderFooterVersion();
 
 dropzone.addEventListener('click', () => fileInput.click());
 dropzone.addEventListener('keydown', (e) => {
@@ -68,12 +115,13 @@ async function handleFile(file: File) {
     dropzone.querySelector('.drop-title')!.textContent = `Validating ${file.name}...`;
 
     const report = await validateUserFile(file);
+    renderFooterVersion(getRuntimeCabiVersion());
     renderReport(file.name, report);
   } catch (err) {
     console.error('Validation error:', err);
     alert(`Validation failed: ${(err as Error)?.message || String(err)}`);
   } finally {
-    dropzone.querySelector('.drop-title')!.textContent = 'Drop an image, video, audio, or PDF file here';
+    dropzone.querySelector('.drop-title')!.textContent = DEFAULT_DROP_TITLE;
   }
 }
 
