@@ -33,7 +33,7 @@ This repository contains the standalone client-side web application for validati
 
 - **100% Client-Side:** Files are validated directly inside WebAssembly memory in your browser. Zero bytes are uploaded to remote servers.
 - **Universal Browser Execution:** Uses single-threaded WebAssembly (`-sUSE_PTHREADS=0`), running across all modern desktop and mobile browsers without requiring special cross-origin isolation headers.
-- **Format Support:** Validates JPEG, PNG, WebP, AVIF, HEIC, MP4, MP3, WAV, and PDF files containing C2PA JUMBF manifests.
+- **Format Support:** Validates JPEG, PNG, GIF, TIFF/DNG, WebP, AVIF, HEIC, MP4, MOV, MP3, FLAC, WAV, PDF, and OOXML Office documents (`.docx`, `.pptx`, `.xlsx`) containing C2PA JUMBF manifests, including post-quantum `ML-DSA-44/65/87` COSE signatures and C2PA `2.5.0` experimental manifests.
 
 ---
 
@@ -72,7 +72,7 @@ To re-vendor the latest WebAssembly binaries and TypeScript SDK from the parent 
 ./scripts/update-engine.sh
 
 # Or downloading from a specific GitHub Release tag:
-./scripts/update-engine.sh --release v0.1.7
+./scripts/update-engine.sh --release v0.3.0
 ```
 
 ---
